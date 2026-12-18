@@ -24,6 +24,16 @@ namespace GesekiBridge.StreamerBot
             string broadcastId;
             cph.TryGetArg("broadcastId", out broadcastId);
 
+            if (mode == "reset_first_words" || mode == "resetfirstwords")
+            {
+                bool ok = cph.ResetFirstWords();
+                if (ok)
+                    cph.LogInfo("[Geseki Bridge][YouTube] Reset Streamer.bot First Words cache.");
+                else
+                    cph.LogWarn("[Geseki Bridge][YouTube] ResetFirstWords method unavailable.");
+                return ok;
+            }
+
             if (mode == "chat")
             {
                 string message;

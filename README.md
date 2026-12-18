@@ -26,7 +26,7 @@ Connects directly to the local Geseki Bridge WebSocket (`ws://127.0.0.1:47800/ws
 - **5 Bridge & OBS triggers**: Bridge Connected, Bridge Disconnected, TikTok Connection Changed, OBS Theme Changed, GTA VI Palette Changed
 - **1 Raw catch-all trigger**: Any Event (Raw JSON)
 - **2-Way OBS Controls**: Trigger Meme Ban, Trigger Polaroid Snapshot, Paste Screenshot Clipboard, Switch GTA VI Scene, Reprint Last Receipt, Connect/Disconnect TikTok, and generic `CallVendorRequest`
-- **YouTube Bridge Action (`[Geseki] YouTube Bridge`)**: Enables outbound YouTube LIVE chatbot messages and timeout/ban moderation from Geseki Bridge using Streamer.bot's official YouTube OAuth (no Google cookies or manual API key required; enable **Servers/Clients -> WebSocket Server** in Streamer.bot)
+- **YouTube Bridge Action (`[Geseki] YouTube Bridge`)**: Enables outbound YouTube LIVE chatbot messages (up to 200 chars), custom-duration timeout (`1-86400`s, default `300`s) and ban moderation, plus `reset_first_words` (First Chatter reset) from Geseki Bridge using Streamer.bot's official YouTube OAuth (no Google cookies or manual API key required)
 - **Built-in DLL Auto-Updater**: downloads `gesekibridge.dll` + `gesekibridge.dll.sha256` from GitHub Releases over strict HTTPS, verifies SHA-256, replaces atomically, and hot-reloads
 
 ## Quick Install
@@ -36,13 +36,15 @@ Connects directly to the local Geseki Bridge WebSocket (`ws://127.0.0.1:47800/ws
 3. Copy the contents of [`geseki-bridge-streamerbot.sb`](./geseki-bridge-streamerbot.sb).
 4. In **Streamer.bot**, click **Import**, paste the code, keep **Actions** & **Websocket Clients** included, and click **Import**.
 5. Open **Servers/Clients -> Custom WebSocket Clients**, confirm **`Geseki Bridge`** (`ws://127.0.0.1:47800/ws`) has **Auto Connect on Startup** and **Reconnect on Disconnect** enabled and status **Open**.
-6. Open **Actions**, search `Geseki` under **Triggers** (or right-click **Custom -> Geseki Bridge**), and pick any trigger.
+6. *(For YouTube LIVE / `[Geseki] YouTube Bridge`)* Link **Platforms -> YouTube** and enable **Servers/Clients -> WebSocket Server** (default `127.0.0.1:8080`) in Streamer.bot.
+7. Open **Actions**, search `Geseki` under **Triggers** (or right-click **Custom -> Geseki Bridge**), and pick any trigger.
 
 ## Updating the Extension
 
 - **Automatic**: On Streamer.bot startup, `[Setup] Register Custom Triggers` checks GitHub Releases in the background and updates `dlls\gesekibridge.dll` automatically (set argument `%gesekiAutoUpdate% = "false"` to opt out).
 - **Manual 1-Click**: Run the **`[Setup] Check & Update DLL`** action in Streamer.bot (set `%forceUpdate% = "true"` to force reinstall).
-- **Offline Manual**: Download the latest [`gesekibridge.dll`](https://github.com/sekisungkarak/geseki-bridge-streamerbot/releases/latest/download/gesekibridge.dll) and drop it into `<Streamer.bot>\dlls\gesekibridge.dll` — active immediately on next event (no restart or `.sb` re-import needed).
+- **Offline Manual**: Download the latest [`gesekibridge.dll`](https://github.com/sekisungkarak/geseki-bridge-streamerbot/releases/latest/download/gesekibridge.dll) and drop it into `<Streamer.bot>\dlls\gesekibridge.dll` (active immediately on next event, no restart needed).
+- **Upgrading from v0.1.x to v0.2.0**: Re-import `geseki-bridge-streamerbot.sb` once to add the new **`[Geseki] YouTube Bridge`** action.
 
 > For 2-way control actions (`Geseki Bridge - Controls`), make sure OBS WebSocket is connected under **Stream Apps -> OBS Studio** in Streamer.bot.
 
@@ -57,6 +59,7 @@ src/
     TriggerRegistry.cs        Registers 33 Custom Triggers & auto-connects WS client
     EventRouter.cs            Forwards exact sidecar JSON fields to Custom Triggers
     BridgeControls.cs         Generic obs-websocket v5 CallVendorRequest helper
+    YouTubeBridge.cs          Outbound YouTube chat, timeout/ban, and First Words reset
     DllUpdater.cs             Strict-HTTPS + SHA-256 verified auto-updater
   Loader/
     BootstrapLoader.cs        Thin loader with first-install DLL bootstrapper

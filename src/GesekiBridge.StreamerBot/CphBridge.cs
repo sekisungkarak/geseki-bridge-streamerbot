@@ -33,6 +33,7 @@ namespace GesekiBridge.StreamerBot
         private readonly MethodInfo _ytTimeoutByName;
         private readonly MethodInfo _ytBanById;
         private readonly MethodInfo _ytBanByName;
+        private readonly MethodInfo _resetFirstWords;
 
         public CphBridge(object cph)
         {
@@ -94,6 +95,8 @@ namespace GesekiBridge.StreamerBot
 
             _ytBanByName = FindMethod(t, "YouTubeBanUserByName", new[] { typeof(string), typeof(string) }, false)
                 ?? FindMethod(t, "YouTubeBanUserByName", new[] { typeof(string) }, false);
+
+            _resetFirstWords = FindMethod(t, "ResetFirstWords", Type.EmptyTypes, false);
 
             MethodInfo tryGetObj = FindMethod(t, "TryGetArg", new[] { typeof(string), typeof(object).MakeByRefType() }, false);
             if (tryGetObj != null)
@@ -255,6 +258,13 @@ namespace GesekiBridge.StreamerBot
             if (!string.IsNullOrWhiteSpace(username) && _ytBanByName != null)
                 return InvokeBoolOrVoid(_ytBanByName, username.Trim(), bc);
             return false;
+        }
+
+        public bool ResetFirstWords()
+        {
+            if (_resetFirstWords == null)
+                return false;
+            return InvokeBoolOrVoid(_resetFirstWords);
         }
     }
 }
