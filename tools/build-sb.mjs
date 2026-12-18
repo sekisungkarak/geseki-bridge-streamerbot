@@ -129,6 +129,10 @@ const bridgeControlsLoaderCs = renderLoader('RuntimeLoader.cs', {
   __ENTRY_METHOD__: 'SendVendorRequest',
 });
 
+const youtubeBridgeLoaderCs = renderLoader('RuntimeLoader.cs', {
+  __ENTRY_METHOD__: 'HandleYouTubeBridge',
+});
+
 const wsClientId = stableUuid('wsclient:geseki-bridge');
 const registerActionId = stableUuid('action:register-triggers');
 
@@ -259,6 +263,23 @@ const actions = [
   }),
 
   makeAction({
+    key: 'youtube-bridge',
+    name: '[Geseki] YouTube Bridge',
+    group: 'Geseki Bridge',
+    excludeFromHistory: true,
+    concurrent: true,
+    triggers: [],
+    subActions: [
+      commentSubAction(
+        'sa:youtube-bridge:comment',
+        0,
+        'Invoked by Geseki Bridge over Streamer.bot WebSocket Server (DoAction) to send YouTube LIVE chat messages and run timeout/ban moderation via Streamer.bot official OAuth.'
+      ),
+      csharpSubAction('sa:youtube-bridge:code', 1, 'Geseki YouTube Bridge (DLL)', youtubeBridgeLoaderCs, true),
+    ],
+  }),
+
+  makeAction({
     key: 'ctrl-generic',
     name: '[Control] Send Vendor Request',
     group: 'Geseki Bridge - Controls',
@@ -299,7 +320,7 @@ const exportPayload = {
     author: 'Sekisungkarak',
     version: extVersion,
     description:
-      'DLL-backed Geseki Bridge extension (dlls\\gesekibridge.dll) with 33 custom triggers, 2-way OBS controls, and SHA-256 verified auto-update for Streamer.bot.',
+      'DLL-backed Geseki Bridge extension (dlls\\gesekibridge.dll) with 33 custom triggers, 2-way OBS controls, YouTube Bridge outbound chat/moderation, and SHA-256 verified auto-update for Streamer.bot.',
     autoRunAction: registerActionId,
     minimumVersion: null,
   },

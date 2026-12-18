@@ -11,7 +11,7 @@ namespace GesekiBridge.StreamerBot
     /// </summary>
     public static class ExtensionEntry
     {
-        public const string Version = "0.1.0";
+        public const string Version = "0.2.0";
 
         private static readonly ConditionalWeakTable<object, CphBridge> BridgeCache =
             new ConditionalWeakTable<object, CphBridge>();
@@ -71,6 +71,11 @@ namespace GesekiBridge.StreamerBot
         public static bool SendVendorRequest(object cphObj)
         {
             return BridgeControls.SendVendorRequest(GetBridge(cphObj));
+        }
+
+        public static bool HandleYouTubeBridge(object cphObj)
+        {
+            return YouTubeBridge.Execute(GetBridge(cphObj));
         }
 
         public static bool CheckAndUpdate(object cphObj)

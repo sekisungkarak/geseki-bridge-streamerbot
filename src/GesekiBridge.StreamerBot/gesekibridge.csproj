@@ -5,14 +5,14 @@
     <RootNamespace>GesekiBridge.StreamerBot</RootNamespace>
     <LangVersion>7.3</LangVersion>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
-    <Version>0.1.0</Version>
-    <AssemblyVersion>0.1.0.0</AssemblyVersion>
-    <FileVersion>0.1.0.0</FileVersion>
-    <InformationalVersion>0.1.0</InformationalVersion>
+    <Version>0.2.0</Version>
+    <AssemblyVersion>0.2.0.0</AssemblyVersion>
+    <FileVersion>0.2.0.0</FileVersion>
+    <InformationalVersion>0.2.0</InformationalVersion>
     <Product>Geseki Bridge Extension for Streamer.bot</Product>
     <Authors>Sekisungkarak</Authors>
     <Company>Sekisungkarak</Company>
-    <Description>Compiled extension library for Geseki Bridge in Streamer.bot (33 custom triggers, 2-way OBS controls, and SHA-256 verified auto-updater).</Description>
+    <Description>Compiled extension library for Geseki Bridge in Streamer.bot (33 custom triggers, 2-way OBS controls, YouTube Bridge outbound chat/moderation, and SHA-256 verified auto-update).</Description>
     <Deterministic>true</Deterministic>
     <Optimize>true</Optimize>
     <DebugType>portable</DebugType>

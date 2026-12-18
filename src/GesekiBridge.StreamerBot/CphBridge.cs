@@ -27,6 +27,12 @@ namespace GesekiBridge.StreamerBot
         private readonly Action<string> _logError;
         private readonly TryGetArgObjDelegate _tryGetArgObj;
         private readonly MethodInfo _tryGetArgFallback;
+        private readonly MethodInfo _ytSendMsg;
+        private readonly MethodInfo _ytSendLatest;
+        private readonly MethodInfo _ytTimeoutById;
+        private readonly MethodInfo _ytTimeoutByName;
+        private readonly MethodInfo _ytBanById;
+        private readonly MethodInfo _ytBanByName;
 
         public CphBridge(object cph)
         {
@@ -67,6 +73,27 @@ namespace GesekiBridge.StreamerBot
             _logInfo = BindAction<Action<string>>(t, cph, "LogInfo", new[] { typeof(string) });
             _logWarn = BindAction<Action<string>>(t, cph, "LogWarn", new[] { typeof(string) });
             _logError = BindAction<Action<string>>(t, cph, "LogError", new[] { typeof(string) });
+
+            _ytSendMsg = FindMethod(t, "SendYouTubeMessage", new[] { typeof(string), typeof(bool), typeof(bool), typeof(string) }, false)
+                ?? FindMethod(t, "SendYouTubeMessage", new[] { typeof(string), typeof(bool), typeof(bool) }, false)
+                ?? FindMethod(t, "SendYouTubeMessage", new[] { typeof(string), typeof(bool) }, false)
+                ?? FindMethod(t, "SendYouTubeMessage", new[] { typeof(string) }, false);
+
+            _ytSendLatest = FindMethod(t, "SendYouTubeMessageToLatestMonitored", new[] { typeof(string), typeof(bool), typeof(bool) }, false)
+                ?? FindMethod(t, "SendYouTubeMessageToLatestMonitored", new[] { typeof(string), typeof(bool) }, false)
+                ?? FindMethod(t, "SendYouTubeMessageToLatestMonitored", new[] { typeof(string) }, false);
+
+            _ytTimeoutById = FindMethod(t, "YouTubeTimeoutUserById", new[] { typeof(string), typeof(int), typeof(string) }, false)
+                ?? FindMethod(t, "YouTubeTimeoutUserById", new[] { typeof(string), typeof(int) }, false);
+
+            _ytTimeoutByName = FindMethod(t, "YouTubeTimeoutUserByName", new[] { typeof(string), typeof(int), typeof(string) }, false)
+                ?? FindMethod(t, "YouTubeTimeoutUserByName", new[] { typeof(string), typeof(int) }, false);
+
+            _ytBanById = FindMethod(t, "YouTubeBanUserById", new[] { typeof(string), typeof(string) }, false)
+                ?? FindMethod(t, "YouTubeBanUserById", new[] { typeof(string) }, false);
+
+            _ytBanByName = FindMethod(t, "YouTubeBanUserByName", new[] { typeof(string), typeof(string) }, false)
+                ?? FindMethod(t, "YouTubeBanUserByName", new[] { typeof(string) }, false);
 
             MethodInfo tryGetObj = FindMethod(t, "TryGetArg", new[] { typeof(string), typeof(object).MakeByRefType() }, false);
             if (tryGetObj != null)
@@ -181,5 +208,53 @@ namespace GesekiBridge.StreamerBot
         public void LogInfo(string msg) => _logInfo?.Invoke(msg);
         public void LogWarn(string msg) => _logWarn?.Invoke(msg);
         public void LogError(string msg) => _logError?.Invoke(msg);
+
+        private bool InvokeBoolOrVoid(MethodInfo m, params object[] fullArgs)
+        {
+            if (m == null) return false;
+            int n = m.GetParameters().Length;
+            object[] args = fullArgs;
+            if (n < fullArgs.Length)
+            {
+                args = new object[n];
+                Array.Copy(fullArgs, args, n);
+            }
+            object res = m.Invoke(_cph, args);
+            if (m.ReturnType == typeof(bool) && res is bool)
+                return (bool)res;
+            return true;
+        }
+
+        public bool SendYouTubeMessage(string message, bool useBot, string broadcastId)
+        {
+            string bc = string.IsNullOrWhiteSpace(broadcastId) ? null : broadcastId.Trim();
+            if (bc != null && _ytSendMsg != null)
+                return InvokeBoolOrVoid(_ytSendMsg, message, useBot, true, bc);
+            if (_ytSendLatest != null)
+                return InvokeBoolOrVoid(_ytSendLatest, message, useBot, true);
+            if (_ytSendMsg != null)
+                return InvokeBoolOrVoid(_ytSendMsg, message, useBot, true, bc);
+            return false;
+        }
+
+        public bool YouTubeTimeoutUser(string userId, string username, int durationSec, string broadcastId)
+        {
+            string bc = string.IsNullOrWhiteSpace(broadcastId) ? null : broadcastId.Trim();
+            if (!string.IsNullOrWhiteSpace(userId) && _ytTimeoutById != null)
+                return InvokeBoolOrVoid(_ytTimeoutById, userId.Trim(), durationSec, bc);
+            if (!string.IsNullOrWhiteSpace(username) && _ytTimeoutByName != null)
+                return InvokeBoolOrVoid(_ytTimeoutByName, username.Trim(), durationSec, bc);
+            return false;
+        }
+
+        public bool YouTubeBanUser(string userId, string username, string broadcastId)
+        {
+            string bc = string.IsNullOrWhiteSpace(broadcastId) ? null : broadcastId.Trim();
+            if (!string.IsNullOrWhiteSpace(userId) && _ytBanById != null)
+                return InvokeBoolOrVoid(_ytBanById, userId.Trim(), bc);
+            if (!string.IsNullOrWhiteSpace(username) && _ytBanByName != null)
+                return InvokeBoolOrVoid(_ytBanByName, username.Trim(), bc);
+            return false;
+        }
     }
 }

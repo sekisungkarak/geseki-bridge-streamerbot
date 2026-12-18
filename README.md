@@ -26,6 +26,7 @@ Connects directly to the local Geseki Bridge WebSocket (`ws://127.0.0.1:47800/ws
 - **5 Bridge & OBS triggers**: Bridge Connected, Bridge Disconnected, TikTok Connection Changed, OBS Theme Changed, GTA VI Palette Changed
 - **1 Raw catch-all trigger**: Any Event (Raw JSON)
 - **2-Way OBS Controls**: Trigger Meme Ban, Trigger Polaroid Snapshot, Paste Screenshot Clipboard, Switch GTA VI Scene, Reprint Last Receipt, Connect/Disconnect TikTok, and generic `CallVendorRequest`
+- **YouTube Bridge Action (`[Geseki] YouTube Bridge`)**: Enables outbound YouTube LIVE chatbot messages and timeout/ban moderation from Geseki Bridge using Streamer.bot's official YouTube OAuth (no Google cookies or manual API key required; enable **Servers/Clients -> WebSocket Server** in Streamer.bot)
 - **Built-in DLL Auto-Updater**: downloads `gesekibridge.dll` + `gesekibridge.dll.sha256` from GitHub Releases over strict HTTPS, verifies SHA-256, replaces atomically, and hot-reloads
 
 ## Quick Install
