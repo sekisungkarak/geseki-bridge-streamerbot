@@ -1,0 +1,54 @@
+name: Build & Release Geseki Bridge Streamer.bot Extension
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build gesekibridge.dll & SHA-256
+        run: node tools/build-dll.mjs
+
+      - name: Build geseki-bridge-streamerbot.sb
+        run: node tools/build-sb.mjs
+
+      - name: Upload build artifacts
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: geseki-bridge-streamerbot
+          retention-days: 1
+          path: |
+            dist/gesekibridge.dll
+            dist/gesekibridge.dll.sha256
+            geseki-bridge-streamerbot.sb
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/gesekibridge.dll
+            dist/gesekibridge.dll.sha256
+            geseki-bridge-streamerbot.sb

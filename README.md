@@ -1,0 +1,84 @@
+# Geseki Bridge for Streamer.bot
+
+Full **Streamer.bot** extension for [Geseki Bridge](https://github.com/sekisungkarak/geseki-bridge-plugin/releases), powered by a single compiled **`gesekibridge.dll`** library with **SHA-256 verified auto-update**.
+
+Connects directly to the local Geseki Bridge WebSocket (`ws://127.0.0.1:47800/ws`) and exposes **33 native Custom Triggers** using the **exact sidecar variable names** (`%uniqueId%`, `%nickname%`, `%comment%`, `%giftName%`, `%diamondCount%`, `%provider%`, `%donator_name%`, etc.) plus **ready-to-use 2-way OBS control actions**.
+
+## Requirements
+
+- **OBS Studio 31+** (Windows) with **Geseki Bridge** ([download](https://github.com/sekisungkarak/geseki-bridge-plugin/releases))
+- **Streamer.bot (v1.0.x+)** ([download](https://streamer.bot/))
+- **OBS WebSocket** connected in Streamer.bot (**Stream Apps -> OBS Studio**) for 2-way control actions
+
+## Why DLL-Backed?
+
+- **Import `.sb` once**: `geseki-bridge-streamerbot.sb` contains only lightweight portable C# loaders (no absolute DLL paths, no *Find Refs* required).
+- **Zero-lock hot-reload**: loads `dlls\gesekibridge.dll` from memory (`Assembly.Load(byte[])`) so Windows never locks the file while Streamer.bot is running.
+- **Easy updates**: run **`[Setup] Check & Update DLL`** (or let startup auto-update handle it) — new triggers, donation platforms, and fixes take effect immediately without re-importing `.sb`.
+- **Cross-version safe**: no compile-time dependency on `Streamer.bot.Plugin.Interface.dll`, compatible across Streamer.bot v1.0.x+.
+
+## Features
+
+- **16 TikTok LIVE triggers**: Chat, Gift (All Updates), Gift (Streak Ended), Like, Follow, Share, Join (Member), Subscribe, Super Fan, Super Fan Join, Super Fan Box, Fan Club Upgrade, Treasure Box (Envelope), Emote (Sticker), Room Viewers, Room Event
+- **2 Moderation triggers**: User Banned, User Muted (works with live TikTok moderation and Meme Ban Animation)
+- **8 Indonesia Donation triggers**: Any Platform, Saweria, Trakteer, Sociabuzz, BagiBagi, SiBagi, Tako, TipTap
+- **1 Media trigger**: Now Playing Changed (Windows SMTC, deduplicated)
+- **5 Bridge & OBS triggers**: Bridge Connected, Bridge Disconnected, TikTok Connection Changed, OBS Theme Changed, GTA VI Palette Changed
+- **1 Raw catch-all trigger**: Any Event (Raw JSON)
+- **2-Way OBS Controls**: Trigger Meme Ban, Trigger Polaroid Snapshot, Paste Screenshot Clipboard, Switch GTA VI Scene, Reprint Last Receipt, Connect/Disconnect TikTok, and generic `CallVendorRequest`
+- **Built-in DLL Auto-Updater**: downloads `gesekibridge.dll` + `gesekibridge.dll.sha256` from GitHub Releases over strict HTTPS, verifies SHA-256, replaces atomically, and hot-reloads
+
+## Quick Install
+
+1. Install and run **OBS Studio 31+** with **Geseki Bridge** (`ws://127.0.0.1:47800/ws`).
+2. *(Optional for offline/manual install)* Download [`gesekibridge.dll`](https://github.com/sekisungkarak/geseki-bridge-streamerbot/releases/latest/download/gesekibridge.dll) (or copy `dist/gesekibridge.dll`) into your Streamer.bot **`dlls\`** folder (`<Streamer.bot>\dlls\gesekibridge.dll`). If skipped, the `[Setup]` action automatically downloads & SHA-256 verifies `gesekibridge.dll` from GitHub Releases.
+3. Copy the contents of [`geseki-bridge-streamerbot.sb`](./geseki-bridge-streamerbot.sb).
+4. In **Streamer.bot**, click **Import**, paste the code, keep **Actions** & **Websocket Clients** included, and click **Import**.
+5. Open **Servers/Clients -> Custom WebSocket Clients**, confirm **`Geseki Bridge`** (`ws://127.0.0.1:47800/ws`) has **Auto Connect on Startup** and **Reconnect on Disconnect** enabled and status **Open**.
+6. Open **Actions**, search `Geseki` under **Triggers** (or right-click **Custom -> Geseki Bridge**), and pick any trigger.
+
+## Updating the Extension
+
+- **Automatic**: On Streamer.bot startup, `[Setup] Register Custom Triggers` checks GitHub Releases in the background and updates `dlls\gesekibridge.dll` automatically (set argument `%gesekiAutoUpdate% = "false"` to opt out).
+- **Manual 1-Click**: Run the **`[Setup] Check & Update DLL`** action in Streamer.bot (set `%forceUpdate% = "true"` to force reinstall).
+- **Offline Manual**: Download the latest [`gesekibridge.dll`](https://github.com/sekisungkarak/geseki-bridge-streamerbot/releases/latest/download/gesekibridge.dll) and drop it into `<Streamer.bot>\dlls\gesekibridge.dll` — active immediately on next event (no restart or `.sb` re-import needed).
+
+> For 2-way control actions (`Geseki Bridge - Controls`), make sure OBS WebSocket is connected under **Stream Apps -> OBS Studio** in Streamer.bot.
+
+## Repository Structure
+
+```text
+src/
+  GesekiBridge.StreamerBot/
+    gesekibridge.csproj       .NET Framework 4.7.2 library project -> gesekibridge.dll
+    ExtensionEntry.cs         Stable static entry points called by the .sb loader
+    CphBridge.cs              Version-independent cached-delegate bridge to CPH
+    TriggerRegistry.cs        Registers 33 Custom Triggers & auto-connects WS client
+    EventRouter.cs            Forwards exact sidecar JSON fields to Custom Triggers
+    BridgeControls.cs         Generic obs-websocket v5 CallVendorRequest helper
+    DllUpdater.cs             Strict-HTTPS + SHA-256 verified auto-updater
+  Loader/
+    BootstrapLoader.cs        Thin loader with first-install DLL bootstrapper
+    RuntimeLoader.cs          Ultra-light cached hot-reload loader for events/controls
+tools/
+  build-dll.mjs               Builds dist/gesekibridge.dll + dist/gesekibridge.dll.sha256
+  build-sb.mjs                Deterministic generator for geseki-bridge-streamerbot.sb
+dist/
+  gesekibridge.dll            Compiled Streamer.bot extension DLL
+  gesekibridge.dll.sha256     SHA-256 checksum for verified auto-updates
+geseki-bridge-streamerbot.sb  One-time Streamer.bot import package
+```
+
+## Building Locally
+
+Requires Node.js 18+ and either **.NET SDK 8+** or **Windows VS 2022 BuildTools / .NET Framework `csc.exe`**:
+
+```bash
+node tools/build-dll.mjs
+node tools/build-sb.mjs
+```
+
+## Full Documentation
+
+See the full trigger, variable, and 2-way action reference at:
+`https://sekisungkarak.web.id/geseki-bridge-streamerbot/docs/`
